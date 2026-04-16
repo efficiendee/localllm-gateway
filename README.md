@@ -27,7 +27,7 @@ cp .env.example .env
 docker-compose up -d
 
 # Create your first admin key
-curl -s -X POST http://localhost:8000/setup/admin-key | jq
+curl -s -X POST http://localhost:8000/setup/admin-key
 # → { "key": "lgw-abc123...", "message": "Admin key created..." }
 # ⚠️  Save this key! It's only shown once.
 
@@ -41,7 +41,7 @@ curl -s -X POST http://localhost:8000/admin/models/pull \
 curl -s -X POST http://localhost:8000/admin/keys \
   -H "Authorization: Bearer lgw-YOUR_ADMIN_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"name": "my-app", "role": "user"}' | jq
+  -d '{"name": "my-app", "role": "user"}'
 
 # Chat!
 curl -s http://localhost:8000/v1/chat/completions \
@@ -50,7 +50,9 @@ curl -s http://localhost:8000/v1/chat/completions \
   -d '{
     "model": "llama3.1:8b",
     "messages": [{"role": "user", "content": "Hello!"}]
-  }' | jq
+  }'
+
+# 💡 Tipp: Für hübsch formatierte JSON-Ausgabe, hänge | python3 -m json.tool an die Befehle an.
 ```
 
 ## API Reference
