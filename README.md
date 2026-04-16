@@ -267,6 +267,58 @@ All requests are authenticated, rate-limited, and logged through the gateway.
 - Consider placing behind a reverse proxy (nginx/Caddy) with TLS for production use
 - The `/health` endpoint is unauthenticated for monitoring purposes
 
+## Local Development (without Docker)
+
+If you want to run or develop the gateway without Docker, always use a **Python virtual environment** to avoid polluting your system packages.
+
+### Linux / macOS
+
+```bash
+# Create virtual environment
+python3 -m venv venv
+
+# Activate it
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the gateway
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+# When done — deactivate the virtual environment
+deactivate
+
+# To remove the venv completely when no longer needed
+rm -rf venv/
+```
+
+### Windows
+
+```powershell
+# Create virtual environment
+python -m venv venv
+
+# Activate it
+.\venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the gateway
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+# When done — deactivate the virtual environment
+deactivate
+
+# To remove the venv completely when no longer needed
+Remove-Item -Recurse -Force venv\
+```
+
+> ⚠️ **Important:** Never install Python packages directly on your system. Always use a virtual environment (`venv`). This keeps your system clean and allows easy cleanup by simply deleting the `venv/` folder.
+
+> 💡 **Note:** For local development, you need Ollama running separately. Set `OLLAMA_BASE_URL=http://localhost:11434` in your `.env` file.
+
 ## License
 
 MIT
