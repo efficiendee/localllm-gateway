@@ -13,6 +13,34 @@ OpenAI-compatible API gateway for local LLMs via [Ollama](https://ollama.com), w
 - **Request Logging** — full audit trail (who, when, what model, token counts)
 - **Docker-ready** — single `docker-compose up` to run everything
 
+## Prerequisites
+
+### jq (recommended)
+
+`jq` is used in the examples below to format JSON output. It's optional but highly recommended.
+
+**Linux (Debian/Ubuntu):**
+```bash
+sudo apt-get install -y jq
+```
+
+**Linux (Fedora/RHEL):**
+```bash
+sudo dnf install -y jq
+```
+
+**Windows (via Chocolatey):**
+```powershell
+choco install jq
+```
+
+**Windows (via Scoop):**
+```powershell
+scoop install jq
+```
+
+**Alternative without jq:** Replace `| jq` with `| python3 -m json.tool` in the commands below.
+
 ## Quickstart
 
 ```bash
@@ -26,8 +54,12 @@ cp .env.example .env
 # Start
 docker-compose up -d
 
+# Wait for the gateway to be ready
+curl -s http://localhost:8000/health
+# → {"status": "ok"}
+
 # Create your first admin key
-curl -s -X POST http://localhost:8000/setup/admin-key
+curl -s -X POST http://localhost:8000/setup/admin-key | jq
 # → { "key": "lgw-abc123...", "message": "Admin key created..." }
 # ⚠️  Save this key! It's only shown once.
 
@@ -41,7 +73,7 @@ curl -s -X POST http://localhost:8000/admin/models/pull \
 curl -s -X POST http://localhost:8000/admin/keys \
   -H "Authorization: Bearer lgw-YOUR_ADMIN_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"name": "my-app", "role": "user"}'
+  -d '{"name": "my-app", "role": "user"}' | jq
 
 # Chat!
 curl -s http://localhost:8000/v1/chat/completions \
@@ -50,9 +82,7 @@ curl -s http://localhost:8000/v1/chat/completions \
   -d '{
     "model": "llama3.1:8b",
     "messages": [{"role": "user", "content": "Hello!"}]
-  }'
-
-# 💡 Tipp: Für hübsch formatierte JSON-Ausgabe, hänge | python3 -m json.tool an die Befehle an.
+  }' | jq
 ```
 
 ## API Reference
