@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.env
+data/*.db
+data/*.db-journal
+.venv/
+venv/
+*.swp
+*.swo
+.DS_Store
+.idea/
+.vscode/
