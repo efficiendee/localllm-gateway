@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from app.auth import APIKey, require_admin, generate_key, hash_key
 from app.config import settings
@@ -56,8 +56,8 @@ async def list_keys(admin: APIKey = Depends(require_admin)) -> list[KeyResponse]
     ]
 
 
-@router.delete("/{key_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def revoke_key(key_id: int, admin: APIKey = Depends(require_admin)) -> None:
+@router.delete("/{key_id}", status_code=status.HTTP_204_NO_CONTENT, response_class=Response)
+async def revoke_key(key_id: int, admin: APIKey = Depends(require_admin)) -> Response:
     """Revoke an API key."""
     db = await get_db()
     row = await db.execute_fetchall("SELECT id FROM api_keys WHERE id = ?", (key_id,))
@@ -65,3 +65,4 @@ async def revoke_key(key_id: int, admin: APIKey = Depends(require_admin)) -> Non
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Key not found")
     await db.execute("UPDATE api_keys SET revoked = 1 WHERE id = ?", (key_id,))
     await db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -13,6 +13,34 @@ OpenAI-compatible API gateway for local LLMs via [Ollama](https://ollama.com), w
 - **Request Logging** — full audit trail (who, when, what model, token counts)
 - **Docker-ready** — single `docker-compose up` to run everything
 
+## Prerequisites
+
+### jq (recommended)
+
+`jq` is used in the examples below to format JSON output. It's optional but highly recommended.
+
+**Linux (Debian/Ubuntu):**
+```bash
+sudo apt-get install -y jq
+```
+
+**Linux (Fedora/RHEL):**
+```bash
+sudo dnf install -y jq
+```
+
+**Windows (via Chocolatey):**
+```powershell
+choco install jq
+```
+
+**Windows (via Scoop):**
+```powershell
+scoop install jq
+```
+
+**Alternative without jq:** Replace `| jq` with `| python3 -m json.tool` in the commands below.
+
 ## Quickstart
 
 ```bash
@@ -25,6 +53,10 @@ cp .env.example .env
 
 # Start
 docker-compose up -d
+
+# Wait for the gateway to be ready
+curl -s http://localhost:8000/health
+# → {"status": "ok"}
 
 # Create your first admin key
 curl -s -X POST http://localhost:8000/setup/admin-key | jq
@@ -234,6 +266,58 @@ All requests are authenticated, rate-limited, and logged through the gateway.
 - Set `CORS_ORIGINS` to specific origins in production (not `*`)
 - Consider placing behind a reverse proxy (nginx/Caddy) with TLS for production use
 - The `/health` endpoint is unauthenticated for monitoring purposes
+
+## Local Development (without Docker)
+
+If you want to run or develop the gateway without Docker, always use a **Python virtual environment** to avoid polluting your system packages.
+
+### Linux / macOS
+
+```bash
+# Create virtual environment
+python3 -m venv venv
+
+# Activate it
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the gateway
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+# When done — deactivate the virtual environment
+deactivate
+
+# To remove the venv completely when no longer needed
+rm -rf venv/
+```
+
+### Windows
+
+```powershell
+# Create virtual environment
+python -m venv venv
+
+# Activate it
+.\venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the gateway
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+# When done — deactivate the virtual environment
+deactivate
+
+# To remove the venv completely when no longer needed
+Remove-Item -Recurse -Force venv\
+```
+
+> ⚠️ **Important:** Never install Python packages directly on your system. Always use a virtual environment (`venv`). This keeps your system clean and allows easy cleanup by simply deleting the `venv/` folder.
+
+> 💡 **Note:** For local development, you need Ollama running separately. Set `OLLAMA_BASE_URL=http://localhost:11434` in your `.env` file.
 
 ## License
 
